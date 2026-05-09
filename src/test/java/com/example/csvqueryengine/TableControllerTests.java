@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class TableControllerTests {
 
+    private static final String ADMIN_KEY = "test-admin-key";
+
     @LocalServerPort
     private int port;
 
@@ -24,6 +26,7 @@ class TableControllerTests {
     void listTablesReturns200WithPagination() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/tables?page=0&size=10"))
+                .header("X-API-Key", ADMIN_KEY)
                 .GET()
                 .build();
 
@@ -38,6 +41,7 @@ class TableControllerTests {
     void listTablesWithDefaultParams() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/tables"))
+                .header("X-API-Key", ADMIN_KEY)
                 .GET()
                 .build();
 
@@ -49,15 +53,14 @@ class TableControllerTests {
 
     @Test
     void listTablesContainsTestEmployees() throws Exception {
-        // The test fixtures include test_employees.csv which should be discoverable
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/tables?size=50"))
+                .header("X-API-Key", ADMIN_KEY)
                 .GET()
                 .build();
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(200, response.statusCode());
-        // Should contain at least test_employees (from test fixtures)
         assertTrue(response.body().contains("test_employees") || response.body().contains("test_products"));
     }
 
@@ -65,14 +68,13 @@ class TableControllerTests {
     void listTablesWithTypeDiscovered() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/tables?type=discovered&size=50"))
+                .header("X-API-Key", ADMIN_KEY)
                 .GET()
                 .build();
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(200, response.statusCode());
-        // Response should contain "discovered" source entries
         assertTrue(response.body().contains("\"source\":\"discovered\"") || response.body().contains("\"source\" : \"discovered\""));
-        // Should contain test fixtures
         assertTrue(response.body().contains("test_employees") || response.body().contains("test_products"));
     }
 
@@ -80,13 +82,12 @@ class TableControllerTests {
     void listTablesWithTypeRegistered() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/tables?type=registered&size=50"))
+                .header("X-API-Key", ADMIN_KEY)
                 .GET()
                 .build();
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(200, response.statusCode());
-        // Response should contain "registered" source entries (or empty content if none registered)
-        // Either has registered items or empty array
         assertTrue(response.body().contains("\"source\":\"registered\"") ||
                    response.body().contains("\"source\" : \"registered\"") ||
                    response.body().contains("\"content\":[]"));
@@ -96,30 +97,29 @@ class TableControllerTests {
     void listTablesWithTypeAllShowsSourceField() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/tables?type=all&size=50"))
+                .header("X-API-Key", ADMIN_KEY)
                 .GET()
                 .build();
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(200, response.statusCode());
-        // Response should contain source field for each table info
         assertTrue(response.body().contains("\"source\""));
-        // Should contain table names
         assertTrue(response.body().contains("name"));
     }
 
     @Test
     void listTablesPaginationRespectsTypeFilter() throws Exception {
-        // Get total for type=discovered
         HttpRequest requestAll = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/tables?type=discovered&size=100"))
+                .header("X-API-Key", ADMIN_KEY)
                 .GET()
                 .build();
         HttpResponse<String> responseAll = httpClient.send(requestAll, HttpResponse.BodyHandlers.ofString());
         assertEquals(200, responseAll.statusCode());
 
-        // Get page 0 with size 1 for type=discovered
         HttpRequest requestPage = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/tables?type=discovered&page=0&size=1"))
+                .header("X-API-Key", ADMIN_KEY)
                 .GET()
                 .build();
         HttpResponse<String> responsePage = httpClient.send(requestPage, HttpResponse.BodyHandlers.ofString());

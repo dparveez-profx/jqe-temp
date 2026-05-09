@@ -39,8 +39,8 @@ class CsvQueryEngineApplicationTests {
     }
 
     @Test
-    void healthEndpointReturnsUp() throws Exception {
-        // Verify the actuator health endpoint returns UP status
+    void healthEndpointReturnsUpWithoutApiKey() throws Exception {
+        // Health endpoint should be accessible without an API key
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/actuator/health"))
                 .GET()

@@ -1,5 +1,6 @@
 package com.example.csvqueryengine.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -10,10 +11,15 @@ import java.sql.SQLException;
 @Configuration
 public class DuckDbConfig {
 
+    @Value("${csv.query-engine.db-path:./data/csv_query_engine.duckdb}")
+    private String dbPath;
+
     @Bean
     public DuckDbConnectionProvider connectionProvider() {
-        // File-based DuckDB for query history persistence
-        return new DuckDbConnectionProvider("jdbc:duckdb:./data/query_history.duckdb");
+        String url = (dbPath == null || dbPath.isBlank())
+                ? "jdbc:duckdb:"
+                : "jdbc:duckdb:" + dbPath;
+        return new DuckDbConnectionProvider(url);
     }
 
     public static class DuckDbConnectionProvider {

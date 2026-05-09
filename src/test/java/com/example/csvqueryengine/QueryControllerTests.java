@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class QueryControllerTests {
 
+    private static final String ADMIN_KEY = "test-admin-key";
+
     @LocalServerPort
     private int port;
 
@@ -26,6 +28,7 @@ class QueryControllerTests {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/query/execute"))
                 .header("Content-Type", "application/json")
+                .header("X-API-Key", ADMIN_KEY)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
 
@@ -38,11 +41,11 @@ class QueryControllerTests {
 
     @Test
     void executeInvalidQueryReturns400WithError() throws Exception {
-        // Invalid SQL - returns 400 with error message
         String body = "{\"query\": \"NOT VALID SQL $$$\"}";
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/query/execute"))
                 .header("Content-Type", "application/json")
+                .header("X-API-Key", ADMIN_KEY)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
 
@@ -54,11 +57,11 @@ class QueryControllerTests {
 
     @Test
     void executeEmptyQueryReturns400() throws Exception {
-        // Empty query should fail validation
         String body = "{\"query\": \"\"}";
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/query/execute"))
                 .header("Content-Type", "application/json")
+                .header("X-API-Key", ADMIN_KEY)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
 
@@ -68,11 +71,11 @@ class QueryControllerTests {
 
     @Test
     void executeQueryAgainstCsvTable() throws Exception {
-        // Query the test_employees CSV table (from test fixtures)
         String body = "{\"query\": \"SELECT COUNT(*) AS cnt FROM test_employees\"}";
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/query/execute"))
                 .header("Content-Type", "application/json")
+                .header("X-API-Key", ADMIN_KEY)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
 
@@ -84,11 +87,11 @@ class QueryControllerTests {
 
     @Test
     void executeQueryWithWhereClause() throws Exception {
-        // Query with filtering on test_products CSV (from test fixtures)
         String body = "{\"query\": \"SELECT name, price FROM test_products WHERE category = 'Electronics'\"}";
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/query/execute"))
                 .header("Content-Type", "application/json")
+                .header("X-API-Key", ADMIN_KEY)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
 
@@ -99,18 +102,18 @@ class QueryControllerTests {
 
     @Test
     void listHistoryReturns200WithPagination() throws Exception {
-        // First, execute a query to ensure there's at least one history entry
         String body = "{\"query\": \"SELECT 1\"}";
         HttpRequest execRequest = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/query/execute"))
                 .header("Content-Type", "application/json")
+                .header("X-API-Key", ADMIN_KEY)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
         httpClient.send(execRequest, HttpResponse.BodyHandlers.ofString());
 
-        // Now fetch history
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/query/history?page=0&size=10"))
+                .header("X-API-Key", ADMIN_KEY)
                 .GET()
                 .build();
 
@@ -123,15 +126,14 @@ class QueryControllerTests {
 
     @Test
     void listHistoryWithDefaultParams() throws Exception {
-        // Fetch history with default pagination params
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + "/query/history"))
+                .header("X-API-Key", ADMIN_KEY)
                 .GET()
                 .build();
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(200, response.statusCode());
-        // Should have pagination fields
         assertTrue(response.body().contains("\"totalElements\""));
         assertTrue(response.body().contains("\"totalPages\""));
     }

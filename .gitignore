@@ -1,0 +1,23 @@
+# Maven
+target/
+
+# DuckDB database files (generated at runtime)
+*.duckdb
+*.duckdb.wal
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
